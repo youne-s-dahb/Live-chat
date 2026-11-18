@@ -25,7 +25,7 @@ public class AvatarSelectController {
     @FXML private Label errorLabel;
     @FXML private Button continueBtn;
 
-    private static final int AVATAR_COUNT = 7;
+    private static final int AVATAR_COUNT = 11;
     private String selectedAvatar;
 
     @FXML
