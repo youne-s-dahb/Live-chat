@@ -1,0 +1,50 @@
+.root {
+    -fx-background-color: #f4f6fb;
+    -fx-font-family: "Segoe UI";
+}
+
+.title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3a8c;
+}
+
+.text-field {
+    -fx-background-radius: 20;
+    -fx-padding: 8 16;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.avatar-item {
+    -fx-padding: 4;
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+}
+.avatar-item:hover {
+    -fx-background-color: #dfe5ff;
+}
+.avatar-item.selected {
+    -fx-background-color: #4f6bff;
+}
+
+.error {
+    -fx-text-fill: #e53935;
+}
+
+.button {
+    -fx-background-color: #4f6bff;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-padding: 10 40;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: #3b54e0;
+}

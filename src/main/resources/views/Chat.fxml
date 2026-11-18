@@ -1,0 +1,162 @@
+
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.image.ImageView?>
+<BorderPane prefHeight="750.0" prefWidth="1200.0"
+            style="-fx-background-color: #f4f6fb;"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="client.controller.ChatController">
+
+    <!-- HEADER -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15"
+              prefHeight="65"
+              style="-fx-background-color: #ffffff; -fx-border-color: transparent transparent #e5e7eb transparent; -fx-padding: 0 25;">
+            <Label text="LIVE CHAT"
+                   style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #5265ff;"/>
+
+            <Label text="Connecté"
+                   style="-fx-background-color: #e5f9ed; -fx-text-fill: #209653; -fx-background-radius: 15; -fx-padding: 6 12;"/>
+
+            <VBox HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="usernameLabel"
+                   text="Utilisateur"
+                   style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #30364d;"/>
+        </HBox>
+    </top>
+
+    <!-- SIDEBAR -->
+    <left>
+        <VBox prefWidth="280"
+              spacing="18"
+              style="-fx-background-color: #ffffff; -fx-padding: 22; -fx-border-color: transparent #e5e7eb transparent transparent;">
+
+            <Label text="Messages"
+                   style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #252b42;"/>
+
+            <TextField promptText="Rechercher un contact..."
+                       style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #e1e5ef;"/>
+
+            <Label text="CONTACTS"
+                   style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #9299ad;"/>
+
+            <Button text="🟢  Ahmed"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
+
+            <Button text="🟢  Sara"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
+
+            <Button text="⚪  Youssef"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
+
+            <Button text="⚪  Lina"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
+
+            <VBox VBox.vgrow="ALWAYS"/>
+
+            <Label text="Les contacts affichés sont des exemples."
+                   wrapText="true"
+                   style="-fx-font-size: 11px; -fx-text-fill: #9299ad;"/>
+        </VBox>
+    </left>
+
+    <!-- CHAT AREA -->
+    <center>
+        <BorderPane style="-fx-background-color: #f4f6fb;">
+
+            <!-- CONTACT HEADER -->
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="12"
+                      style="-fx-background-color: white; -fx-padding: 18 25; -fx-border-color: transparent transparent #e5e7eb transparent;">
+
+                    <ImageView fx:id="userAvatar"
+                               fitHeight="45"
+                               fitWidth="45"
+                               preserveRatio="true"/>
+
+                    <VBox spacing="4">
+                        <Label fx:id="usernameLabel"
+                               text="Utilisateur"
+                               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #252b42;"/>
+
+                        <Label text="En ligne"
+                               style="-fx-font-size: 12px; -fx-text-fill: #20a05a;"/>
+                    </VBox>
+                </HBox>
+            </top>
+
+            <!-- MESSAGES -->
+            <center>
+                <ScrollPane fx:id="messageScroll"
+                            fitToWidth="true"
+                            hbarPolicy="NEVER"
+                            style="-fx-background-color: transparent; -fx-background: #f4f6fb;">
+                    <content>
+                        <VBox fx:id="messageContainer"
+                              spacing="15"
+                              fillWidth="true">
+                            <padding>
+                                <Insets top="25" right="25" bottom="25" left="25"/>
+                            </padding>
+
+                            <Label text="Bienvenue dans Live Chat !"
+                                   maxWidth="Infinity"
+                                   alignment="CENTER"
+                                   style="-fx-text-fill: #9299ad; -fx-font-size: 13px;"/>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+            </center>
+
+            <!-- INPUT AREA -->
+            <bottom>
+                <VBox spacing="12"
+                      style="-fx-background-color: white; -fx-padding: 18 22; -fx-border-color: #e5e7eb transparent transparent transparent;">
+
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Button text="📷 Image"
+                                style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
+
+                        <Button text="📎 Fichier"
+                                style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
+
+                        <Button text="🎵 Audio"
+                                style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
+                    </HBox>
+
+                    <HBox alignment="CENTER" spacing="12">
+                        <TextField fx:id="messageField"
+                                   promptText="Écrire un message..."
+                                   HBox.hgrow="ALWAYS"
+                                   onAction="#handleSend"
+                                   style="-fx-background-color: #f4f6fb; -fx-background-radius: 22; -fx-border-radius: 22; -fx-border-color: #e1e5ef; -fx-padding: 13 18; -fx-font-size: 14px;"/>
+
+                        <Button text="Envoyer ➤"
+                                onAction="#handleSend"
+                                style="-fx-background-color: #5265ff; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 22; -fx-padding: 13 20;"/>
+                    </HBox>
+                </VBox>
+            </bottom>
+
+        </BorderPane>
+    </center>
+
+</BorderPane>
