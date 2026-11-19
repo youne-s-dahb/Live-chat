@@ -41,40 +41,14 @@
               spacing="18"
               style="-fx-background-color: #ffffff; -fx-padding: 22; -fx-border-color: transparent #e5e7eb transparent transparent;">
 
-            <Label text="Messages"
-                   style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #252b42;"/>
-
-            <TextField promptText="Rechercher un contact..."
-                       style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #e1e5ef;"/>
-
             <Label text="CONTACTS"
-                   style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #9299ad;"/>
+                   style="-fx-font-size: 11px;
+              -fx-font-weight: bold;
+              -fx-text-fill: #9299ad;"/>
 
-            <Button text="🟢  Ahmed"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
-
-            <Button text="🟢  Sara"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
-
-            <Button text="⚪  Youssef"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
-
-            <Button text="⚪  Lina"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    style="-fx-background-color: transparent; -fx-text-fill: #30364d; -fx-font-size: 14px; -fx-background-radius: 10; -fx-padding: 14;"/>
-
-            <VBox VBox.vgrow="ALWAYS"/>
-
-            <Label text="Les contacts affichés sont des exemples."
-                   wrapText="true"
-                   style="-fx-font-size: 11px; -fx-text-fill: #9299ad;"/>
+            <VBox fx:id="contactsContainer"
+                  spacing="8"
+                  fillWidth="true"/>
         </VBox>
     </left>
 

@@ -36,14 +36,13 @@ public class AvatarSelectController {
             URL url = getClass().getResource(path);
 
             if (url == null) {
-                System.out.println("INTROUVABLE: " + path);
                 continue;
             }
 
             Image image = new Image(url.toExternalForm(), 64, 64, true, true);
             ImageView iv = new ImageView(image);
 
-            System.out.println(name + " erreur: " + image.isError() + " | " + image.getException());
+
             iv.setFitWidth(64);
             iv.setFitHeight(64);
             iv.setPreserveRatio(true);
@@ -90,7 +89,8 @@ public class AvatarSelectController {
 
             controller.setUserInfo(
                     username,
-                    previewAvatar.getImage()
+                    previewAvatar.getImage(),
+                    selectedAvatar + ".png"
             );
 
             // Changer l'interface dans la fenêtre actuelle
