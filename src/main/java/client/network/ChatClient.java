@@ -1,66 +1,77 @@
-
 package client.network;
 
-import java.io.BufferedReader;
+import shared.protocol.PacketType;
+import shared.protocol.ProtocolPacket;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 
 public class ChatClient {
-
     private Socket socket;
-    private PrintWriter output;
-    private BufferedReader input;
+    private DataOutputStream output;
+    private DataInputStream input;
 
-    // Connexion avec username et avatar
-    public void connect(String host, int port,
-                        String username, String avatarFileName)
+    public synchronized void connect(String host, int port,
+                                     String username, String avatarFileName)
             throws IOException {
-
         socket = new Socket(host, port);
-
-        output = new PrintWriter(
-                socket.getOutputStream(),
-                true,
-                StandardCharsets.UTF_8
-        );
-
-        input = new BufferedReader(
-                new InputStreamReader(
-                        socket.getInputStream(),
-                        StandardCharsets.UTF_8
-                )
-        );
-
-        // Envoyer username et avatar au serveur
-        output.println(username + "|" + avatarFileName);
+        output = new DataOutputStream(socket.getOutputStream());
+        input = new DataInputStream(socket.getInputStream());
+        new ProtocolPacket(PacketType.HELLO, username, "", "",
+                "", avatarFileName, "", "", 0, 0, 1, new byte[0])
+                .writeTo(output);
     }
 
-    // Envoyer un message
-    public void sendMessage(String message) {
+    public synchronized void sendText(String receiver, String text) throws IOException {
+        ensureConnected();
+        ProtocolPacket.text("", receiver, text).writeTo(output);
+    }
 
-        if (output != null) {
-            output.println(message);
+    public synchronized void sendText(String text) throws IOException {
+        sendText("", text);
+    }
+
+    public synchronized void sendMediaChunk(String transferId, String receiver,
+                                            String mediaKind, String fileName,
+                                            String mimeType, long durationMillis,
+                                            int chunkIndex, int totalChunks,
+                                            byte[] data) throws IOException {
+        ensureConnected();
+        new ProtocolPacket(PacketType.MEDIA_CHUNK, "", receiver, transferId,
+                mediaKind, fileName, mimeType, "", durationMillis,
+                chunkIndex, totalChunks, data).writeTo(output);
+    }
+
+    public ProtocolPacket receivePacket() throws IOException {
+        if (input == null) {
+            return null;
         }
+        return ProtocolPacket.readFrom(input);
     }
 
-    // Recevoir un message
-    public String receiveMessage() throws IOException {
-
-        if (input != null) {
-            return input.readLine();
+    public synchronized void disconnect() throws IOException {
+        if (socket == null) {
+            return;
         }
-
-        return null;
-    }
-
-    // Fermer la connexion
-    public void disconnect() throws IOException {
-
-        if (socket != null && !socket.isClosed()) {
+        if (!socket.isClosed()) {
+            try {
+                new ProtocolPacket(PacketType.DISCONNECT, "", "", "", "",
+                        "", "", "", 0, 0, 1, new byte[0]).writeTo(output);
+            } catch (IOException ignored) {
+            }
             socket.close();
         }
+    }
+
+    private void ensureConnected() throws IOException {
+        if (socket == null || socket.isClosed() || output == null) {
+            throw new IOException("Vous n'etes pas connecte au serveur.");
+        }
+    }
+
+    public boolean isConnected() {
+        return socket != null && !socket.isClosed();
     }
 }

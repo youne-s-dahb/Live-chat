@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.Circle?>
 <BorderPane prefHeight="750.0" prefWidth="1200.0"
             style="-fx-background-color: #f4f6fb;"
             xmlns="http://javafx.com/javafx/17"
@@ -41,7 +42,7 @@
               spacing="18"
               style="-fx-background-color: #ffffff; -fx-padding: 22; -fx-border-color: transparent #e5e7eb transparent transparent;">
 
-            <Label text="CONTACTS"
+            <Label text="MEMBRES DU GROUPE"
                    style="-fx-font-size: 11px;
               -fx-font-weight: bold;
               -fx-text-fill: #9299ad;"/>
@@ -67,8 +68,8 @@
                                preserveRatio="true"/>
 
                     <VBox spacing="4">
-                        <Label fx:id="usernameLabel"
-                               text="Utilisateur"
+                        <Label fx:id="conversationLabel"
+                               text="Groupe NEXORA"
                                style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #252b42;"/>
 
                         <Label text="En ligne"
@@ -105,18 +106,57 @@
                 <VBox spacing="12"
                       style="-fx-background-color: white; -fx-padding: 18 22; -fx-border-color: #e5e7eb transparent transparent transparent;">
 
-                    <HBox alignment="CENTER_LEFT" spacing="12">
+                    <HBox fx:id="mediaActions"
+                          alignment="CENTER_LEFT"
+                          spacing="12">
+                        <Button text="Emoji"
+                                onAction="#handleEmoji"
+                                style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
+
                         <Button text="📷 Image"
+                                onAction="#handleImage"
                                 style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
 
                         <Button text="📎 Fichier"
+                                onAction="#handleFile"
                                 style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
 
                         <Button text="🎵 Audio"
+                                onAction="#handleAudioFile"
+                                style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
+
+                        <Button fx:id="voiceButton"
+                                text="🎙️"
+                                onMousePressed="#handleVoicePressed"
+                                onMouseDragged="#handleVoiceDragged"
+                                onMouseReleased="#handleVoiceReleased"
                                 style="-fx-background-color: #eef0ff; -fx-text-fill: #5265ff; -fx-background-radius: 8; -fx-padding: 9 13;"/>
                     </HBox>
 
-                    <HBox alignment="CENTER" spacing="12">
+                    <HBox fx:id="recordingOverlay"
+                          alignment="CENTER"
+                          spacing="12"
+                          managed="false"
+                          visible="false"
+                          style="-fx-background-color: #fff5f5; -fx-background-radius: 18; -fx-padding: 10 14;">
+                        <Circle fx:id="recordingIndicator"
+                                radius="6"
+                                fill="#ef4444"/>
+                        <Label fx:id="recordingTimeLabel"
+                               text="0:00"
+                               style="-fx-text-fill: #ef4444; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+                        <HBox fx:id="recordingWaveform"
+                              alignment="CENTER"
+                              spacing="3"
+                              HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="cancelHintLabel"
+                               text="← Glisser pour annuler"
+                               style="-fx-text-fill: #6b7280; -fx-font-size: 12px;"/>
+                    </HBox>
+
+                    <HBox fx:id="normalInputRow"
+                          alignment="CENTER"
+                          spacing="12">
                         <TextField fx:id="messageField"
                                    promptText="Écrire un message..."
                                    HBox.hgrow="ALWAYS"

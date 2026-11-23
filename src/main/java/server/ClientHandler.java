@@ -1,36 +1,31 @@
-
 package server;
 
-import java.io.BufferedReader;
+import shared.protocol.PacketType;
+import shared.protocol.ProtocolPacket;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientHandler implements Runnable {
+    static final class ClientInfo {
+        final String username;
+        final String avatarFileName;
+        final DataOutputStream output;
 
-    // Informations de chaque utilisateur connecté
-    private static class ClientInfo {
-
-        String username;
-        String avatarFileName;
-        PrintWriter output;
-
-        ClientInfo(String username, String avatarFileName, PrintWriter output) {
+        ClientInfo(String username, String avatarFileName, DataOutputStream output) {
             this.username = username;
             this.avatarFileName = avatarFileName;
             this.output = output;
         }
     }
 
-    private static final Map<String, ClientInfo> clients =
-            new ConcurrentHashMap<>();
+    private static final Map<String, ClientInfo> clients = new ConcurrentHashMap<>();
 
     private final Socket socket;
-
     private String username;
     private ClientInfo currentClient;
 
@@ -40,111 +35,112 @@ public class ClientHandler implements Runnable {
 
     @Override
     public void run() {
-
         try (
-                BufferedReader input = new BufferedReader(
-                        new InputStreamReader(
-                                socket.getInputStream(),
-                                StandardCharsets.UTF_8
-                        )
-                );
-
-                PrintWriter writer = new PrintWriter(
-                        socket.getOutputStream(),
-                        true,
-                        StandardCharsets.UTF_8
-                )
+                DataInputStream input = new DataInputStream(socket.getInputStream());
+                DataOutputStream output = new DataOutputStream(socket.getOutputStream())
         ) {
-
-            // Recevoir username et avatar
-            String userInfo = input.readLine();
-
-            if (userInfo == null) {
+            ProtocolPacket hello = ProtocolPacket.readFrom(input);
+            if (hello.getType() != PacketType.HELLO ||
+                    hello.getSender().isBlank() ||
+                    hello.getFileName().isBlank()) {
+                ProtocolPacket.error("Informations utilisateur invalides.").writeTo(output);
                 return;
             }
 
-            String[] userData = userInfo.split("\\|", 2);
+            username = hello.getSender();
+            String avatarFileName = hello.getFileName();
 
-            if (userData.length != 2 ||
-                    userData[0].isBlank() ||
-                    userData[1].isBlank()) {
-                return;
+            synchronized (clients) {
+                if (clients.containsKey(username)) {
+                    ProtocolPacket.error("Ce nom d'utilisateur est deja utilise.")
+                            .writeTo(output);
+                    return;
+                }
+                currentClient = new ClientInfo(username, avatarFileName, output);
+                clients.put(username, currentClient);
             }
 
-            username = userData[0];
-            String avatarFileName = userData[1];
+            broadcastUserList();
 
-            // Créer les informations du client
-            currentClient = new ClientInfo(
-                    username,
-                    avatarFileName,
-                    writer
-            );
-
-            clients.put(username, currentClient);
-
-            System.out.println(username + " est connecté.");
-
-            // Actualiser les contacts chez tous les clients
-            broadcastUsers();
-
-            String message;
-
-            // Recevoir les messages
-            while ((message = input.readLine()) != null) {
-
-                System.out.println(username + " : " + message);
-
-                broadcast("MESSAGE|" + username + "|" + message);
+            while (true) {
+                ProtocolPacket packet = ProtocolPacket.readFrom(input);
+                if (packet.getType() == PacketType.DISCONNECT) {
+                    break;
+                }
+                if (packet.getType() == PacketType.TEXT) {
+                    routeText(packet);
+                } else if (packet.getType() == PacketType.MEDIA_CHUNK) {
+                    routeMedia(packet);
+                }
             }
-
         } catch (IOException e) {
-
-            System.out.println("Connexion interrompue avec " + username);
-
+            System.out.println("Connexion interrompue avec " +
+                    (username == null ? "utilisateur inconnu" : username));
         } finally {
-
             if (username != null && currentClient != null) {
-
-                clients.remove(username, currentClient);
-
-                System.out.println(username + " est déconnecté.");
-
-                broadcastUsers();
+                synchronized (clients) {
+                    clients.remove(username, currentClient);
+                }
+                broadcastUserList();
             }
-
             try {
                 socket.close();
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
+    private void routeText(ProtocolPacket packet) throws IOException {
+        ProtocolPacket message = ProtocolPacket.text(username, "", packet.getText());
+        broadcast(message);
+    }
+
+    private void routeMedia(ProtocolPacket packet) throws IOException {
+        ProtocolPacket media = new ProtocolPacket(PacketType.MEDIA_CHUNK, username,
+                packet.getReceiver(), packet.getTransferId(), packet.getMediaKind(),
+                packet.getFileName(), packet.getMimeType(), "", packet.getDurationMillis(),
+                packet.getChunkIndex(), packet.getTotalChunks(), packet.getData());
+
+        broadcast(media);
+    }
+
+    private void sendToOne(String username, ProtocolPacket packet) {
+        ClientInfo client = clients.get(username);
+        if (client == null) {
+            return;
+        }
+        synchronized (client.output) {
+            try {
+                packet.writeTo(client.output);
             } catch (IOException e) {
-                e.printStackTrace();
+                clients.remove(username, client);
             }
         }
     }
 
-    // Envoyer un message à tous les utilisateurs
-    private void broadcast(String message) {
-
+    private void broadcast(ProtocolPacket packet) {
         for (ClientInfo client : clients.values()) {
-            client.output.println(message);
+            synchronized (client.output) {
+                try {
+                    packet.writeTo(client.output);
+                } catch (IOException e) {
+                    clients.remove(client.username, client);
+                }
+            }
         }
     }
 
-    // Envoyer la liste des utilisateurs avec leurs avatars
-    private void broadcastUsers() {
-
-        StringBuilder users = new StringBuilder("USERS|");
-
+    private void broadcastUserList() {
+        StringBuilder users = new StringBuilder();
         for (ClientInfo client : clients.values()) {
-
-            if (users.length() > 6) {
-                users.append(";");
+            if (!users.isEmpty()) {
+                users.append(';');
             }
-
-            users.append(client.username)
-                    .append("|")
-                    .append(client.avatarFileName);
+            users.append(client.username).append('|').append(client.avatarFileName);
         }
 
-        broadcast(users.toString());
+        ProtocolPacket packet = new ProtocolPacket(PacketType.USER_LIST, "", "",
+                "", "", "", "", users.toString(), 0, 0, 1, new byte[0]);
+        broadcast(packet);
     }
 }

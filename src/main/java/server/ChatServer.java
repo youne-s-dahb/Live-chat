@@ -1,6 +1,8 @@
 
 package server;
 
+import shared.util.TemporaryFileManager;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -10,6 +12,8 @@ public class ChatServer {
     private static final int PORT = 5000;
 
     public void start() {
+        Runtime.getRuntime().addShutdownHook(new Thread(() ->
+                TemporaryFileManager.getInstance().cleanup()));
 
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
 

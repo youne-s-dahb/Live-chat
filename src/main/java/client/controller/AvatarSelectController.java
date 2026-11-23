@@ -26,7 +26,7 @@ public class AvatarSelectController {
     @FXML private Button continueBtn;
 
     private static final int AVATAR_COUNT = 11;
-    private String selectedAvatar;
+    private String selectedAvatar = "avatar1";
 
     @FXML
     public void initialize() {
@@ -55,6 +55,10 @@ public class AvatarSelectController {
             item.setOnMouseClicked(e -> selectAvatar(item, name, image));
 
             avatarPane.getChildren().add(item);
+            if ("avatar1".equals(name)) {
+                item.getStyleClass().add("selected");
+                previewAvatar.setImage(image);
+            }
         }
         System.out.println("Avatars charges: " + avatarPane.getChildren().size());
     }
@@ -97,12 +101,20 @@ public class AvatarSelectController {
             Stage stage = (Stage) continueBtn.getScene().getWindow();
 
             Scene scene = new Scene(root);
+            scene.getStylesheets().add(
+                    getClass().getResource("/css/style.css").toExternalForm());
 
             stage.setScene(scene);
             stage.setTitle("Live Chat - " + username);
 
             // Ouvrir la fenêtre en mode maximisé
             stage.setMaximized(true);
+            stage.setOnCloseRequest(event -> {
+                if (controller.chatClientDisconnectable()) {
+                    controller.disconnect();
+                }
+                shared.util.TemporaryFileManager.getInstance().cleanup();
+            });
             stage.show();
 
         } catch (IOException e) {

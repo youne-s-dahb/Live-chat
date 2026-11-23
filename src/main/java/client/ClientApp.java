@@ -15,6 +15,9 @@ public class ClientApp extends Application {
 
         stage.setTitle("Live Chat");
         stage.setScene(scene);
+        stage.setOnCloseRequest(event -> {
+            shared.util.TemporaryFileManager.getInstance().cleanup();
+        });
         stage.show();
     }
 
