@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Live Chat</string>
+    <string name="welcome_title">Bienvenue</string>
+    <string name="username_hint">Ton username</string>
+    <string name="choose_avatar">Choisis ton avatar</string>
+    <string name="continue_label">Continuer</string>
+    <string name="username_required">Veuillez saisir votre username !</string>
+    <string name="live_chat">LIVE CHAT</string>
+    <string name="connected">Connecté</string>
+    <string name="members">MEMBRES DU GROUPE</string>
+    <string name="nexora">Groupe NEXORA</string>
+    <string name="online">En ligne</string>
+    <string name="welcome_message">Bienvenue dans Live Chat !</string>
+    <string name="message_hint">Écrire un message…</string>
+    <string name="send">Envoyer</string>
+    <string name="server_host_hint">Adresse du serveur (PC)</string>
+    <string name="shared_image">Image partagée</string>
+</resources>

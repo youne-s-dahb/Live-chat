@@ -310,6 +310,11 @@ public class ChatController {
                     byte[] buffer = new byte[CHUNK_SIZE];
                     int chunkIndex = 0;
                     int read;
+                    if (size == 0) {
+                        chatClient.sendMediaChunk(transferId, "", mediaKind,
+                                sourcePath.getFileName().toString(), mime, 0,
+                                0, chunks, new byte[0]);
+                    }
                     while ((read = input.read(buffer)) != -1) {
                         byte[] chunk = Arrays.copyOf(buffer, read);
                         chatClient.sendMediaChunk(transferId, "", mediaKind,
